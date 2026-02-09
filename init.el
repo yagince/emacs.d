@@ -1030,9 +1030,25 @@
   (markdown-header-scaling t)
   (markdown-indent-on-enter 'indent-and-new-item)
   (markdown-list-indent-width 2)
+  (markdown-nested-imenu-heading-index t)
+  (markdown-command "pandoc -f gfm -t html5 --standalone")
   :bind (:map markdown-mode-map
          ("<S-tab>" . markdown-promote-list-item)
-         ("C-x n" . dirvish-side)))
+         ("C-x n" . dirvish-side)
+         ("C-c C-p" . markdown-live-preview-mode))
+  :hook
+  (markdown-mode . (lambda ()
+                     (when (> (buffer-size) 50000)
+                       (setq-local markdown-fontify-code-blocks-natively nil)
+                       (font-lock-flush)))))
+
+(use-package imenu-list
+  :ensure t
+  :bind ("C-c o" . imenu-list-smart-toggle)
+  :custom
+  (imenu-list-focus-after-activation t)
+  (imenu-list-auto-resize nil)
+  (imenu-list-size 0.2))
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; 50_other-mode.el
@@ -1536,9 +1552,12 @@
               (skip-chars-forward " \t")
               (let ((start (point)))
                 (if (eq (char-after) ?\")
-                    ;; 引用符付きフィールド
-                    (progn (forward-char 1)
-                           (search-forward "\"" line-end t))
+                    ;; 引用符付きフィールド（"" エスケープ対応）
+                    (progn
+                      (forward-char 1)
+                      (while (and (search-forward "\"" line-end t)
+                                  (eq (char-after) ?\"))
+                        (forward-char 1)))
                   ;; 通常フィールド
                   (skip-chars-forward "^,\n"))
                 (let ((ov (make-overlay start (point))))
