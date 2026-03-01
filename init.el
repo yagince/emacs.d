@@ -1026,7 +1026,7 @@
   :ensure t
   :mode ("\\.md\\'" . gfm-mode)
   :custom
-  (markdown-fontify-code-blocks-natively t)
+  (markdown-fontify-code-blocks-natively nil)
   (markdown-header-scaling t)
   (markdown-indent-on-enter 'indent-and-new-item)
   (markdown-list-indent-width 2)
@@ -1038,9 +1038,13 @@
          ("C-c C-p" . markdown-live-preview-mode))
   :hook
   (markdown-mode . (lambda ()
-                     (when (> (buffer-size) 50000)
-                       (setq-local markdown-fontify-code-blocks-natively nil)
-                       (font-lock-flush)))))
+                     (when (<= (buffer-size) 10000)
+                       (setq-local markdown-fontify-code-blocks-natively t)))))
+
+(use-package flash
+  :ensure t
+  :bind
+  ("C-c j" . flash-jump))
 
 (use-package imenu-list
   :ensure t
@@ -1689,3 +1693,4 @@
 (use-package kdl-mode
   :ensure t
   )
+(put 'dired-find-alternate-file 'disabled nil)
