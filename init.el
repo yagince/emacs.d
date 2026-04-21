@@ -995,6 +995,7 @@
   ;;            `(terraform-mode . ("terraform-ls" "serve" "--port" :autoport)))
   ;; typescript-language-serverのログレベルを下げて起動負荷を軽減
   (add-to-list 'eglot-server-programs '(web-mode . ("typescript-language-server" "--stdio" "--log-level" "1")))
+  (add-to-list 'eglot-server-programs '(svelte-ts-mode . ("svelteserver" "--stdio")))
   ;; (add-to-list 'eglot-server-programs '(ruby-mode . ("bundle" "exec" "rubocop" "--lsp")))
   :hook
   (web-mode . eglot-ensure)
@@ -1252,6 +1253,13 @@
   :ensure t
   )
 
+(use-package project-rails
+  :ensure t
+  :config
+  (project-rails-global-mode)
+  :bind (:map project-rails-mode-map
+         ("C-c r" . project-rails-command-map)))
+
 (use-package slim-mode
   :ensure t
   :mode ("\\.slim$"
@@ -1416,6 +1424,19 @@
   (add-to-list 'web-mode-indentation-params '("lineup-calls" . nil))
   (add-to-list 'web-mode-indentation-params '("lineup-concats" . nil))
   (add-to-list 'web-mode-indentation-params '("lineup-ternary" . nil)))
+
+(use-package svelte-ts-mode
+  :vc (:url "https://github.com/leafOfTree/svelte-ts-mode" :branch "main")
+  :mode ("\\.svelte\\'" . svelte-ts-mode)
+  :custom
+  (svelte-ts-mode-indent-offset 2)
+  :hook ((svelte-ts-mode . yas-minor-mode)
+         (svelte-ts-mode . dumb-jump-mode)
+         (svelte-ts-mode . copilot-mode)
+         (svelte-ts-mode . eglot-ensure))
+  :config
+  (dolist (entry svelte-ts-mode-language-source-alist)
+    (add-to-list 'treesit-language-source-alist entry)))
 
 ;; Custom Biome formatter with TRAMP support
 (defun my/biome-format-buffer ()
@@ -1670,6 +1691,7 @@
     (interactive)
     (let ((display-buffer-alist nil))
       (vterm))))
+
 
 (use-package websocket
   :ensure t)
