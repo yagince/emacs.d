@@ -553,8 +553,8 @@
 (use-package cape
   :ensure t
   :init
-  (add-hook 'completion-at-point-functions #'cape-file)
-  (add-hook 'completion-at-point-functions #'cape-dabbrev)
+  ;; (add-hook 'completion-at-point-functions #'cape-file)
+  ;; (add-hook 'completion-at-point-functions #'cape-dabbrev)
   (add-hook 'completion-at-point-functions #'cape-keyword)
   ;; (add-hook 'completion-at-point-functions #'cape-elisp-symbol)
   (add-hook 'completion-at-point-functions #'cape-history)
@@ -727,26 +727,47 @@
 
 ;; Dirvish: リモート(TRAMP)では GNU ls の `--group-directories-first` が使えない環境がある。
 ;; その場合でもディレクトリを上に集約するために emerge を利用する。
+;; NOTE: dirvish-emerge の groups は ("名前" (predicate . シンボル)) 形式
+;;       （旧 (:name ... :predicate ...) 形式はパッケージ更新で使えなくなった）。
+;;       述語は (local-name full-name type attrs) を受け取るが、TRAMP では
+;;       type のキャッシュキーがリモートパス形式とずれて常に nil になるため、
+;;       キャッシュに頼らず dired 行の "d" フラグでディレクトリ判定する。
 (use-package dirvish-emerge
   :ensure nil
   :after dirvish
   :init
-  ;; ドットで始まるディレクトリ用の述語を定義
   (with-eval-after-load 'dirvish-emerge
-    (dirvish-emerge-define-predicate dot-directories
-      "Name が '.' で始まるディレクトリ"
-      (and (eq (car f-type) 'dir)
-           (string-prefix-p "." f-name))))
+    ;; dirvish-emerge-define-predicate は同名を再定義するとエントリが壊れる
+    ;; バグがあるので、eval-buffer で再評価されても安全なよう毎回消してから定義する
+    (setq dirvish-emerge--available-preds
+          (assq-delete-all 'my/dot-directories dirvish-emerge--available-preds))
+    (dirvish-emerge-define-predicate my/dot-directories
+      "'.' で始まるディレクトリ（dired 行の d フラグで判定）"
+      (and (string-prefix-p "." local-name)
+           (save-excursion (forward-line 0) (looking-at-p dired-re-dir))))
+    (setq dirvish-emerge--available-preds
+          (assq-delete-all 'my/directories dirvish-emerge--available-preds))
+    (dirvish-emerge-define-predicate my/directories
+      "ディレクトリ（dired 行の d フラグで判定）"
+      (save-excursion (forward-line 0) (looking-at-p dired-re-dir)))
+    (setq dirvish-emerge--available-preds
+          (assq-delete-all 'my/rest dirvish-emerge--available-preds))
+    (dirvish-emerge-define-predicate my/rest
+      "残り全部（ファイル）"
+      t))
   (defun my/dirvish-remote-dirs-first ()
     "TRAMP バッファでは (1) ドット付きディレクトリ、(2) それ以外のディレクトリ、(3) ファイル の順にグループ化。"
     (when (and (derived-mode-p 'dired-mode)
                (file-remote-p default-directory))
       (setq-local dirvish-emerge-groups
-                  '((:name ".dot-dirs" :predicate dot-directories)
-                    (:name "Directories" :predicate directories)
-                    (:name "Files"       :predicate files)))
+                  '((".dot-dirs"   (predicate . my/dot-directories))
+                    ("Directories" (predicate . my/directories))
+                    ("Files"       (predicate . my/rest))))
       (dirvish-emerge-mode 1)))
   :config
+  ;; グループ見出し行（".dot-dirs" / "Directories" / "Files"）は挿入しない
+  (define-advice dirvish-emerge--group-heading (:override (_desc _hide) my/no-heading)
+    "")
   (add-hook 'dirvish-setup-hook #'my/dirvish-remote-dirs-first))
 
 ;; Dirvish helper: open file or toggle subtree depending on entry type (keyboard RET)
@@ -1614,6 +1635,14 @@
   :custom
   (treesit-extra-load-path '("~/.emacs.d/tree-sitter/")))
 
+(use-package treesit-auto
+  :ensure t
+  :demand t
+  :custom
+  (treesit-auto-install t)
+  :config
+  (global-treesit-auto-mode))
+
 (use-package editorconfig :ensure t)
 (use-package s :ensure t)
 (use-package dash :ensure t)
@@ -1635,11 +1664,6 @@
 
 (use-package polymode
   :ensure t)
-
-;; Migrated to use-package
-(use-package copilot-chat
-  :ensure t
-  :after (markdown-mode chatgpt-shell))
 
 ;; Migrated to use-package
 (use-package string-inflection
