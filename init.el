@@ -513,7 +513,15 @@
          ("C-c i" . consult-imenu))
   :init
   (with-eval-after-load 'projectile
-    (setq consult-project-function (lambda (_) (projectile-project-root)))))
+    (setq consult-project-function (lambda (_) (projectile-project-root))))
+  :config
+  ;; 既定の :preview-key 'any は候補を1つ動かすたびにファイルを開いて
+  ;; major-mode + font-lock(tree-sitter) を走らせるため、一覧系が非常に重い。
+  ;; デバウンスでも体感が悪かったのでプレビューを無効化する。
+  ;; (consult-line は同一バッファ内でコストが低いので即時プレビューのまま)
+  (consult-customize
+   consult-recent-file consult-buffer affe-find
+   :preview-key nil))
 
 ;; affe: async fast find/grep (fd/rg)
 (use-package affe
