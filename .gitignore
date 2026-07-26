@@ -42,3 +42,5 @@ projectile-*
 custom.el
 history
 node_modules/
+tree-sitter/*.dylib
+tree-sitter/*.so
