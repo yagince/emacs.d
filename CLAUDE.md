@@ -63,7 +63,7 @@ Primary language modes configured:
   - Snippets appear inline in Corfu candidates; browse via `C-c y`
   - Extras: corfu-popupinfo, kind-icon, corfu-prescient
 - **Navigation**: dumb-jump, smart-jump
-- **Version Control**: Magit, jj (Jujutsu)
+- **Version Control**: Magit
 - **File Explorer**: Dirvish (enhanced Dired)
 - **Fuzzy Finding**: Consult, Affe (fd/rg)
 - **Linting**: Flycheck
@@ -88,12 +88,12 @@ Primary language modes configured:
 ## Development Workflow
 
 ### Committing Changes
-Use **jj** (Jujutsu) for version control instead of git:
+Use plain **git** for version control:
 ```bash
-jj status              # Show current changes
-jj diff                # Show diff
-jj commit -m "message" # Create a commit
-jj log                 # Show commit history
+git status                 # Show current changes
+git diff                   # Show diff
+git commit -am "message"   # Create a commit
+git log --oneline          # Show commit history
 ```
 
 ### Testing Configuration Changes
