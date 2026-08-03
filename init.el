@@ -1392,6 +1392,29 @@
   :demand t)
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+;; 50_swift-mode.el
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+(use-package swift-ts-mode
+  :ensure t
+  :mode ("\\.swift\\'" . swift-ts-mode)
+  :custom
+  (swift-ts-mode-indent-offset 4)
+  :hook ((swift-ts-mode . yas-minor-mode)
+         (swift-ts-mode . dumb-jump-mode)
+         (swift-ts-mode . copilot-mode))
+  :init
+  ;; treesit-auto の swift recipe は revision 未指定 = main ブランチだが、
+  ;; alex-pinkus/tree-sitter-swift は生成済みパーサを with-generated-files
+  ;; ブランチにしか置いていないためビルドできない。
+  ;; treesit-auto--build-treesit-source-alist はユーザーの
+  ;; treesit-language-source-alist を先に append するので、ここで上書きできる。
+  (require 'treesit)
+  (add-to-list 'treesit-language-source-alist
+               '(swift "https://github.com/alex-pinkus/tree-sitter-swift"
+                       "with-generated-files")))
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ;; 50_terraform-mode.el
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
