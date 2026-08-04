@@ -32,7 +32,7 @@ C-x C-e            # Evaluate expression at point
 ### Package management
 - Uses **use-package** as the primary package management system (Emacs 29+)
 - Packages are installed from MELPA, GNU, NonGNU, and Org archives
-- **package-vc** via `use-package :vc` is used for GitHub packages (e.g., copilot.el, mozc-el-extensions)
+- **package-vc** via `use-package :vc` is used for GitHub packages (e.g., svelte-ts-mode, mozc-el-extensions)
 
 ## Configuration Architecture
 
@@ -77,7 +77,6 @@ Primary language modes configured:
 - Modeline: doom-modeline
 
 ### Special Integrations
-- **Copilot**: GitHub Copilot via `use-package :vc`, enabled in `prog-mode`
 - **Claude Code IDE**: Integration for Claude Code with vterm backend
 - **Mozc**: Japanese input method (Linux only)
 - **DDskk**: Alternative Japanese input method

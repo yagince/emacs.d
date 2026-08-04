@@ -1227,8 +1227,7 @@
   :hook ((ruby-mode . dumb-jump-mode)
          (ruby-mode . ruby-end-mode)
          (ruby-mode . yas-minor-mode)
-         (ruby-mode . rainbow-delimiters-mode)
-         (ruby-mode . copilot-mode)))
+         (ruby-mode . rainbow-delimiters-mode)))
 
 ;; Migrated to use-package
 (use-package rspec-mode
@@ -1347,8 +1346,7 @@
   :hook
   ((rustic-mode . dumb-jump-mode)
    (rustic-mode . yas-minor-mode)
-   (rustic-mode . rainbow-delimiters-mode)
-   (rustic-mode . copilot-mode))
+   (rustic-mode . rainbow-delimiters-mode))
   :bind (:map rustic-mode-map
          ("C-M-n" . rustic-end-of-defun)
          ("C-M-p" . rustic-beginning-of-defun))
@@ -1401,8 +1399,7 @@
   :custom
   (swift-ts-mode-indent-offset 4)
   :hook ((swift-ts-mode . yas-minor-mode)
-         (swift-ts-mode . dumb-jump-mode)
-         (swift-ts-mode . copilot-mode))
+         (swift-ts-mode . dumb-jump-mode))
   :init
   ;; treesit-auto の swift recipe は revision 未指定 = main ブランチだが、
   ;; alex-pinkus/tree-sitter-swift は生成済みパーサを with-generated-files
@@ -1464,8 +1461,7 @@
   (web-mode-enable-auto-closing t)
   :hook ((web-mode . yas-minor-mode)
          (web-mode . dumb-jump-mode)
-         (web-mode . my/nvm-use-24)
-         (web-mode . copilot-mode))
+         (web-mode . my/nvm-use-24))
   :config
   (setq-default indent-tabs-mode nil)
   ;; (setq-default web-mode-comment-formats (remove '("javascript" . "/*") web-mode-comment-formats))
@@ -1484,7 +1480,6 @@
   (svelte-ts-mode-indent-offset 2)
   :hook ((svelte-ts-mode . yas-minor-mode)
          (svelte-ts-mode . dumb-jump-mode)
-         (svelte-ts-mode . copilot-mode)
          (svelte-ts-mode . eglot-ensure))
   :config
   (dolist (entry svelte-ts-mode-language-source-alist)
@@ -1677,17 +1672,6 @@
 (use-package editorconfig :ensure t)
 (use-package s :ensure t)
 (use-package dash :ensure t)
-(use-package copilot
-  :vc (:url "https://github.com/copilot-emacs/copilot.el" :branch "main")
-  :commands (copilot-mode)
-  :init
-  (defun my/copilot-tab ()
-    (interactive)
-    (or (copilot-accept-completion)
-        (indent-for-tab-command)))
-  :config
-  (define-key copilot-mode-map (kbd "<tab>") #'my/copilot-tab))
-
 ;; Migrated to use-package
 (use-package request
   :ensure t
